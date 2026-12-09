@@ -67,19 +67,53 @@
       machineStatus = {};
     }
 
-    // Fetch workers data from workers.json (the only data source)
-    fetch('workers.json')
-      .then(response => response.json())
-      .then(data => {
-        workers = data;
-        render();
-      })
-      .catch(err => {
-        console.error('Failed to load workers.json', err);
-        // Fallback to empty state - no hardcoded defaults
-        workers = [];
-        render();
-      });
+    const ROSTER_KEY = "hw_v6_roster";
+
+    // Defaults come from workers.json
+    function loadDefaults() {
+      return fetch('workers.json', { cache: 'no-store' })
+        .then(response => response.json());
+    }
+
+    // Use the last saved roster from localStorage; fall back to workers.json
+    function loadSavedRoster() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ROSTER_KEY));
+        return Array.isArray(saved) && saved.length ? saved : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const savedRoster = loadSavedRoster();
+    if (savedRoster) {
+      workers = savedRoster; // rendered by the initial render() at the end of this file
+    } else {
+      loadDefaults()
+        .then(data => {
+          workers = data;
+          render();
+        })
+        .catch(err => {
+          console.error('Failed to load workers.json', err);
+          workers = [];
+          render();
+        });
+    }
+
+    function resetToDefault() {
+      if (!confirm("Reset all workers to default? Your saved changes will be lost.")) return;
+      loadDefaults()
+        .then(data => {
+          workers = data;
+          localStorage.removeItem(ROSTER_KEY);
+          render();
+        })
+        .catch(err => {
+          console.error('Failed to load workers.json', err);
+          alert("Could not load default workers. Please check your connection and try again.");
+        });
+    }
 
     const now = new Date();
     const localISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split("T")[0];
@@ -89,7 +123,7 @@
     let activeFilter = localStorage.getItem("hw_v6_filter") || "ALL";
 
     function save() {
-      localStorage.setItem("hw_v6_roster", JSON.stringify(workers));
+      localStorage.setItem(ROSTER_KEY, JSON.stringify(workers));
       render();
     }
 
