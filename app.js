@@ -2,7 +2,6 @@
     const MACHINE_TASKS = ["Mixing", "Cutting", "Hopping", "Cleaning", "Maintenance"];
 
     const GENERAL_ROLES = [
-      "Operators",
       "Mixers",
       "Cutting",
       "Floor Cleaning",
@@ -19,6 +18,7 @@
     ];
 
     const ROLE_GROUPS = [
+      { label: "Operators", roles: ["Operators"] },
       ...MACHINES.map(m => ({
         label: `Machine ${m}`,
         roles: MACHINE_TASKS.map(task => `M${m} ${task}`)
