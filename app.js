@@ -78,7 +78,10 @@
     let sheet = null;
     document.getElementById("shiftDate").value = curDate;
 
-    let activeFilter = localStorage.getItem("hw_v6_filter") || "ALL";
+    // Crew follows the shift: Day = A, Night = B
+    function crew() {
+      return curShift === "D" ? "A" : "B";
+    }
 
     function sheetStorageKey() {
       return `hw_v6_sheet_${curDate}_${curShift}`;
@@ -164,7 +167,7 @@
         machines: machineStatus,
         base: sheet.base,
         log: sheet.log,
-        roster: workers,
+        roster: workers.filter(w => w[2] === crew()),
         customWorks
       };
     }
@@ -222,10 +225,10 @@
       render();
     }
 
-    function setFilter(f) {
-      activeFilter = f;
-      localStorage.setItem("hw_v6_filter", f);
-      render();
+    function moveToOtherShift(i) {
+      const to = workers[i][2] === "A" ? "Night (B)" : "Day (A)";
+      if (!confirm(`Move ${workers[i][0]} to ${to}?`)) return;
+      toggleWorkerShift(i);
     }
 
     function toggleWorkerShift(i) {
@@ -253,7 +256,7 @@
     }
 
     function renderDayNightBtn() {
-      document.getElementById("shiftToggle").textContent = curShift === "D" ? "☀️ Day" : "🌙 Night";
+      document.getElementById("shiftToggle").textContent = curShift === "D" ? "☀️ Day A" : "🌙 Night B";
     }
 
     function renderSlots() {
@@ -294,12 +297,12 @@
           const at = workAt(sheet, w[0], selSlot, w[1]);
           return { name: w[0], role: w[1], shift: w[2], status: w[3], idx, work: at.work, result: at.result, explicit: at.explicit };
         })
-        .filter(w => activeFilter === "ALL" || w.shift === activeFilter);
+        .filter(w => w.shift === crew());
     }
 
     function nonOpCount(status) {
       return workers
-        .filter(w => activeFilter === "ALL" || w[2] === activeFilter)
+        .filter(w => w[2] === crew())
         .filter(w => w[3] === status && w[1] !== "Operators").length;
     }
 
@@ -318,9 +321,7 @@
       renderSlots();
       setSync(syncState);
 
-      document.querySelectorAll(".f-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.f === activeFilter);
-      });
+      document.getElementById("newShift").value = crew();
 
       const summary = [
         nonOpCount("HW") > 0 ? `HW: ${nonOpCount("HW")}` : null,
@@ -373,7 +374,7 @@
     function cardHtml(w) {
       return `
         <div class="row">
-          <button class="badge-shift ${w.shift === 'A' ? 'shift-a' : 'shift-b'}" onclick="toggleWorkerShift(${w.idx})" title="Tap to switch A/B shift">${w.shift}</button>
+          <button class="badge-shift ${w.shift === 'A' ? 'shift-a' : 'shift-b'}" onclick="moveToOtherShift(${w.idx})" title="Move to ${w.shift === 'A' ? 'Night (B)' : 'Day (A)'}">${w.shift}</button>
           <span class="name">${escapeHtml(w.name)}</span>
           ${workPillHtml(w)}
           ${statusSegHtml(w)}
@@ -570,7 +571,7 @@
 
     function buildMessage() {
       const shiftLabel = curShift === "D" ? "Day" : "Night";
-      const subShiftTag = activeFilter === "ALL" ? "" : ` (Shift ${activeFilter})`;
+      const subShiftTag = "";
       const slot = slotLabels(curShift)[selSlot];
 
       const blocks = [
@@ -636,7 +637,7 @@
       }
 
       const S = 2, pad = 12, numW = 26, nameW = 150, slotW = cols.length === 1 ? 300 : 150;
-      const headH = 52, thH = 24, rowH = 22, grpH = 20, footH = 24;
+      const headH = 52, thH = 24, rowH = 22, grpH = 20, footH = 0;
       const W = pad * 2 + numW + nameW + slots.length * slotW;
       const H = pad * 2 + headH + thH + rowsSpec.reduce((h, r) => h + (r.group ? grpH : rowH), 0) + footH;
       const tableW = W - pad * 2;
@@ -657,15 +658,20 @@
       ctx.fillRect(pad, pad, tableW, headH);
       ctx.fillStyle = "#fff";
       ctx.font = font(800, 15);
-      ctx.fillText(fitText(ctx, `Work Update · ${displayDate(curDate)} · ${curShift === "D" ? "Day" : "Night"} · Slot ${labels[selSlot]}`, tableW - 20), pad + 10, pad + 17);
+      ctx.fillText(fitText(ctx, `${displayDate(curDate)} · ${curShift === "D" ? "Day" : "Night"} · ${labels[selSlot]}`, tableW - 20), pad + 10, pad + 17);
       const running = MACHINES.filter(m => machineStatus[m] === "running").map(m => `M${m}`).join(", ") || "none";
-      const hw = people.filter(w => w.status === "HW").length;
+      // Operators counted on their own; other counts exclude them
+      const isOp = w => w.work === "Operators";
+      const ops = hiwood.filter(isOp).length;
+      const hw = hiwood.length - ops;
+      const htOps = hitech.filter(isOp).length;
+      const ht = hitech.length - htOps;
       const counts = first
-        ? `Hiwood ${hw} · HiTech ${people.length - hw} · Absent ${absent.length}`
-        : `Hiwood ${hw}`;
+        ? `Operators ${ops + htOps} · Hiwood ${hw} · HiTech ${ht} · Absent ${absent.length}`
+        : `Operators ${ops} · Hiwood ${hw}`;
       ctx.fillStyle = "#cbd5e1";
       ctx.font = font(600, 11.5);
-      ctx.fillText(fitText(ctx, `Running: ${running}   ·   ${counts}${activeFilter === "ALL" ? "" : `   ·   Shift ${activeFilter}`}`, tableW - 20), pad + 10, pad + 38);
+      ctx.fillText(fitText(ctx, `Running: ${running}   ·   ${counts}`, tableW - 20), pad + 10, pad + 38);
 
       // Column headers
       let y = pad + headH;
@@ -682,14 +688,15 @@
           ctx.fillRect(x, y, slotW, thH);
           ctx.fillStyle = "#fff";
         }
-        ctx.fillText(c === selSlot ? `${labels[c]}  (now)` : `${labels[c]}  (before)`, x + 6, y + thH / 2);
+        ctx.fillText(labels[c], x + 6, y + thH / 2);
       });
       y += thH;
 
       // Rows
-      let n = 0;
+      let n = 0, stripe = 0;
       rowsSpec.forEach(r => {
         if (r.group) {
+          if (r.hitech || r.absent) n = 0; // each section numbers from 1
           ctx.fillStyle = "#e2e8f0";
           ctx.fillRect(pad, y, tableW, grpH);
           ctx.fillStyle = r.absent ? "#b91c1c" : r.hitech ? "#2563eb" : "#1e3a8a";
@@ -699,12 +706,14 @@
           return;
         }
         const w = r.w;
-        n++;
-        ctx.fillStyle = n % 2 ? "#fff" : "#f8fafc";
+        const op = !r.absent && w.work === "Operators";
+        if (!op) n++; // operators get a bullet; numbering counts workers only
+        stripe++;
+        ctx.fillStyle = stripe % 2 ? "#fff" : "#f8fafc";
         ctx.fillRect(pad, y, tableW, rowH);
         ctx.fillStyle = "#94a3b8";
         ctx.font = font(600, 10);
-        ctx.fillText(String(n), pad + 6, y + rowH / 2);
+        ctx.fillText(op ? "•" : String(n), pad + 6, y + rowH / 2);
         ctx.fillStyle = "#0f172a";
         ctx.font = font(700, 11.5);
         const tag = w.status === "HT" ? " HT" : "";
@@ -759,18 +768,13 @@
       const top = pad + headH;
       ctx.strokeRect(pad + 0.5, top + 0.5, tableW - 1, y - top - 1);
 
-      // Footer legend
-      ctx.fillStyle = "#64748b";
-      ctx.font = font(600, 10);
-      ctx.fillText(first ? "Start of shift" : "Blue = changed this slot  ·  Grey = same as before", pad + 2, y + footH / 2 + 2);
-
       return canvas;
     }
 
     // Short caption: only who moved / results in the selected slot
     function buildChangeCaption() {
       const slot = slotLabels(curShift)[selSlot];
-      const lines = [`*${slot} update · ${displayDate(curDate)} ${curShift === "D" ? "Day" : "Night"}*`];
+      const lines = [`*${displayDate(curDate)} ${curShift === "D" ? "Day" : "Night"} · ${slot}*`];
       const moved = [];
       const results = [];
       snapshotWorkers().forEach(w => {
@@ -782,7 +786,6 @@
         if (now.result) results.push(`• ${w.name}: ${now.result}`);
       });
       if (moved.length) lines.push(`🔄 Changed (${moved.length}):`, ...moved);
-      else if (selSlot > 0) lines.push("No changes from last slot.");
       if (results.length) lines.push("📊 Results:", ...results);
       return lines.join("\n");
     }

@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Production Manpower Allocation</title>
-  <link rel="stylesheet" href="styles.css?v=20261214e" />
+  <link rel="stylesheet" href="styles.css?v=20261214g" />
 </head>
 
 <body>
@@ -33,12 +33,6 @@
     <div class="slot-strip" id="slotStrip"></div>
   </div>
 
-  <div class="filter-bar">
-    <button class="f-btn active" data-f="ALL" onclick="setFilter('ALL')">All Shifts</button>
-    <button class="f-btn" data-f="A" onclick="setFilter('A')">Shift A</button>
-    <button class="f-btn" data-f="B" onclick="setFilter('B')">Shift B</button>
-  </div>
-
   <div class="machine-legend">
     <span><i class="legend-dot running"></i>Running</span>
     <span><i class="legend-dot willrun"></i>Will Run</span>
@@ -53,8 +47,8 @@
     <div class="add-row">
       <input id="newName" placeholder="Name" onkeydown="if(event.key==='Enter') addWorker()" />
       <select id="newShift">
-        <option value="A">Shift A</option>
-        <option value="B">Shift B</option>
+        <option value="A">Day (A)</option>
+        <option value="B">Night (B)</option>
       </select>
       <select id="newRole"></select>
       <button class="add-btn" onclick="addWorker()">+ Add</button>
@@ -92,8 +86,8 @@
     </div>
   </div>
 
-  <script src="core.js?v=20261214e"></script>
-  <script src="app.js?v=20261214e" defer></script>
+  <script src="core.js?v=20261214g"></script>
+  <script src="app.js?v=20261214g" defer></script>
 </body>
 
 </html>
