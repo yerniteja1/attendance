@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Production Manpower Allocation</title>
-  <link rel="stylesheet" href="styles.css?v=20261214b" />
+  <link rel="stylesheet" href="styles.css?v=20261214e" />
 </head>
 
 <body>
@@ -49,7 +49,7 @@
   <div id="list"></div>
 
   <details class="fold">
-    <summary>➕ Add worker</summary>
+    <summary>⚙️ Workers</summary>
     <div class="add-row">
       <input id="newName" placeholder="Name" onkeydown="if(event.key==='Enter') addWorker()" />
       <select id="newShift">
@@ -59,12 +59,15 @@
       <select id="newRole"></select>
       <button class="add-btn" onclick="addWorker()">+ Add</button>
     </div>
+    <div class="fold-tools">
+      <button class="tool-btn" onclick="copyText()">Copy text</button>
+      <button class="tool-btn danger" onclick="resetToDefault()">Reset workers to default</button>
+    </div>
   </details>
 
   <div class="actions">
-    <button class="wa-btn" onclick="sendWhatsApp()">Send to WhatsApp</button>
-    <button class="copy-btn" onclick="copyText()">Copy</button>
-    <button class="reset-btn" onclick="resetToDefault()" title="Reset workers to default">Reset</button>
+    <button class="wa-btn" onclick="shareSnapshot()" title="Share the 2-hour work table as one image">📸 Share 2-hr update</button>
+    <button class="copy-btn" onclick="sendWhatsApp()" title="Full manpower text (start of shift)">📝 Text</button>
   </div>
 
   <div class="picker" id="picker">
@@ -89,8 +92,8 @@
     </div>
   </div>
 
-  <script src="core.js?v=20261214b"></script>
-  <script src="app.js?v=20261214b" defer></script>
+  <script src="core.js?v=20261214e"></script>
+  <script src="app.js?v=20261214e" defer></script>
 </body>
 
 </html>

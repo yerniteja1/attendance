@@ -518,10 +518,6 @@
     }
 
     // ---- WhatsApp message ----
-    function liveLink() {
-      return new URL(`live.html?d=${curDate}&s=${curShift}`, location.href).href;
-    }
-
     function formatSectionBlock(list, useRoleHeaders) {
       let lines = [];
       let counter = 1;
@@ -582,8 +578,7 @@
         buildMachineStatusBlock(),
         buildSection("HW", "✅", "Hiwood", true),
         buildSection("HT", "🏭", "Sent to HiTech", false),
-        buildSection("A", "❌", "Absent", false),
-        SCRIPT_URL ? `📍 *Live status (updates every 2 hrs):*\n${liveLink()}` : null
+        buildSection("A", "❌", "Absent", false)
       ].filter(Boolean);
 
       return blocks.join("\n\n");
@@ -596,6 +591,227 @@
 
     function copyText() {
       navigator.clipboard.writeText(buildMessage()).then(() => alert("Copied to clipboard!"));
+    }
+
+    // ---- 2-hour update: one PNG "mini Excel" + short caption ----
+    function presentWorkers() {
+      return getVisibleWorkers().filter(w => w.status !== "A");
+    }
+
+    // First slot of the shift: everyone (Hiwood + HiTech, Absent listed).
+    // Later slots: Hiwood only.
+    function snapshotWorkers() {
+      return selSlot === 0 ? presentWorkers() : getVisibleWorkers().filter(w => w.status === "HW");
+    }
+
+    function fitText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      while (text.length > 1 && ctx.measureText(text + "…").width > maxW) text = text.slice(0, -1);
+      return text + "…";
+    }
+
+    function buildSnapshotCanvas() {
+      const labels = slotLabels(curShift);
+      const first = selSlot === 0;
+      const cols = first ? [0] : [selSlot - 1, selSlot]; // previous + current slot only
+      const slots = cols.map(i => labels[i]);
+      const people = snapshotWorkers();
+      const hiwood = people.filter(w => w.status === "HW");
+      const hitech = people.filter(w => w.status === "HT");
+      const absent = first ? getVisibleWorkers().filter(w => w.status === "A") : [];
+      const order = workOrder(hiwood.map(w => w.work)).filter(r => hiwood.some(w => w.work === r));
+      const rowsSpec = order.flatMap(role => [
+        { group: role, count: hiwood.filter(w => w.work === role).length },
+        ...hiwood.filter(w => w.work === role).map(w => ({ w }))
+      ]);
+      // Below Hiwood: HiTech (sorted by work), then Absent
+      if (hitech.length) {
+        const htOrder = workOrder(hitech.map(w => w.work));
+        rowsSpec.push({ group: "HiTech", count: hitech.length, hitech: true },
+          ...htOrder.flatMap(role => hitech.filter(w => w.work === role)).map(w => ({ w })));
+      }
+      if (absent.length) {
+        rowsSpec.push({ group: "Absent", count: absent.length, absent: true },
+          ...absent.map(w => ({ w, absent: true })));
+      }
+
+      const S = 2, pad = 12, numW = 26, nameW = 150, slotW = cols.length === 1 ? 300 : 150;
+      const headH = 52, thH = 24, rowH = 22, grpH = 20, footH = 24;
+      const W = pad * 2 + numW + nameW + slots.length * slotW;
+      const H = pad * 2 + headH + thH + rowsSpec.reduce((h, r) => h + (r.group ? grpH : rowH), 0) + footH;
+      const tableW = W - pad * 2;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W * S;
+      canvas.height = H * S;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(S, S);
+      ctx.textBaseline = "middle";
+      const font = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, W, H);
+
+      // Title block
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(pad, pad, tableW, headH);
+      ctx.fillStyle = "#fff";
+      ctx.font = font(800, 15);
+      ctx.fillText(fitText(ctx, `Work Update · ${displayDate(curDate)} · ${curShift === "D" ? "Day" : "Night"} · Slot ${labels[selSlot]}`, tableW - 20), pad + 10, pad + 17);
+      const running = MACHINES.filter(m => machineStatus[m] === "running").map(m => `M${m}`).join(", ") || "none";
+      const hw = people.filter(w => w.status === "HW").length;
+      const counts = first
+        ? `Hiwood ${hw} · HiTech ${people.length - hw} · Absent ${absent.length}`
+        : `Hiwood ${hw}`;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = font(600, 11.5);
+      ctx.fillText(fitText(ctx, `Running: ${running}   ·   ${counts}${activeFilter === "ALL" ? "" : `   ·   Shift ${activeFilter}`}`, tableW - 20), pad + 10, pad + 38);
+
+      // Column headers
+      let y = pad + headH;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(pad, y, tableW, thH);
+      ctx.fillStyle = "#fff";
+      ctx.font = font(800, 11);
+      ctx.fillText("#", pad + 8, y + thH / 2);
+      ctx.fillText("Worker", pad + numW + 6, y + thH / 2);
+      cols.forEach((c, j) => {
+        const x = pad + numW + nameW + j * slotW;
+        if (c === selSlot) {
+          ctx.fillStyle = "#16a34a";
+          ctx.fillRect(x, y, slotW, thH);
+          ctx.fillStyle = "#fff";
+        }
+        ctx.fillText(c === selSlot ? `${labels[c]}  (now)` : `${labels[c]}  (before)`, x + 6, y + thH / 2);
+      });
+      y += thH;
+
+      // Rows
+      let n = 0;
+      rowsSpec.forEach(r => {
+        if (r.group) {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(pad, y, tableW, grpH);
+          ctx.fillStyle = r.absent ? "#b91c1c" : r.hitech ? "#2563eb" : "#1e3a8a";
+          ctx.font = font(800, 10.5);
+          ctx.fillText(`${roleLabel(r.group).toUpperCase()} (${r.count})`, pad + 8, y + grpH / 2);
+          y += grpH;
+          return;
+        }
+        const w = r.w;
+        n++;
+        ctx.fillStyle = n % 2 ? "#fff" : "#f8fafc";
+        ctx.fillRect(pad, y, tableW, rowH);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = font(600, 10);
+        ctx.fillText(String(n), pad + 6, y + rowH / 2);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = font(700, 11.5);
+        const tag = w.status === "HT" ? " HT" : "";
+        const nm = fitText(ctx, w.name, nameW - 12 - (tag ? 24 : 0));
+        ctx.fillText(nm, pad + numW + 4, y + rowH / 2);
+        if (tag) {
+          const tx = pad + numW + 4 + ctx.measureText(nm).width + 5;
+          ctx.fillStyle = "#2563eb";
+          ctx.fillRect(tx, y + 5, 20, rowH - 10);
+          ctx.fillStyle = "#fff";
+          ctx.font = font(800, 8.5);
+          ctx.fillText("HT", tx + 3.5, y + rowH / 2 + 0.5);
+        }
+
+        cols.forEach((i, j) => {
+          const x = pad + numW + nameW + j * slotW;
+          if (r.absent) {
+            ctx.fillStyle = "#b91c1c";
+            ctx.font = font(600, 10.5);
+            ctx.fillText("Absent", x + 5, y + rowH / 2);
+            return;
+          }
+          const at = workAt(sheet, w.name, i, w.role);
+          // Highlight only the current slot, when it differs from the slot before
+          const changed = i === selSlot && i > 0 && at.work !== workAt(sheet, w.name, i - 1, w.role).work;
+          if (changed) {
+            ctx.fillStyle = "#dbeafe";
+            ctx.fillRect(x, y, slotW, rowH);
+          }
+          ctx.fillStyle = changed ? "#1e40af" : (at.explicit || j === 0 ? "#0f172a" : "#94a3b8");
+          ctx.font = font(changed ? 800 : 600, 10.5);
+          let txt = shortLabel(at.work);
+          if (at.result) txt += ` · ${at.result}`;
+          ctx.fillText(fitText(ctx, txt, slotW - 10), x + 5, y + rowH / 2);
+        });
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, y + rowH - 0.5);
+        ctx.lineTo(pad + tableW, y + rowH - 0.5);
+        [pad + numW, ...cols.map((_, j) => pad + numW + nameW + j * slotW)].forEach(x => {
+          ctx.moveTo(x + 0.5, y);
+          ctx.lineTo(x + 0.5, y + rowH);
+        });
+        ctx.stroke();
+        y += rowH;
+      });
+
+      // Outer border
+      ctx.strokeStyle = "#cbd5e1";
+      const top = pad + headH;
+      ctx.strokeRect(pad + 0.5, top + 0.5, tableW - 1, y - top - 1);
+
+      // Footer legend
+      ctx.fillStyle = "#64748b";
+      ctx.font = font(600, 10);
+      ctx.fillText(first ? "Start of shift" : "Blue = changed this slot  ·  Grey = same as before", pad + 2, y + footH / 2 + 2);
+
+      return canvas;
+    }
+
+    // Short caption: only who moved / results in the selected slot
+    function buildChangeCaption() {
+      const slot = slotLabels(curShift)[selSlot];
+      const lines = [`*${slot} update · ${displayDate(curDate)} ${curShift === "D" ? "Day" : "Night"}*`];
+      const moved = [];
+      const results = [];
+      snapshotWorkers().forEach(w => {
+        const now = workAt(sheet, w.name, selSlot, w.role);
+        if (selSlot > 0) {
+          const before = workAt(sheet, w.name, selSlot - 1, w.role).work;
+          if (before !== now.work) moved.push(`• ${w.name}: ${shortLabel(before)} → *${shortLabel(now.work)}*`);
+        }
+        if (now.result) results.push(`• ${w.name}: ${now.result}`);
+      });
+      if (moved.length) lines.push(`🔄 Changed (${moved.length}):`, ...moved);
+      else if (selSlot > 0) lines.push("No changes from last slot.");
+      if (results.length) lines.push("📊 Results:", ...results);
+      return lines.join("\n");
+    }
+
+    function shareSnapshot() {
+      flushPush();
+      const canvas = buildSnapshotCanvas();
+      const caption = buildChangeCaption();
+      const fileName = `Work_${curDate}_${curShift === "D" ? "Day" : "Night"}_${slotLabels(curShift)[selSlot].replace("–", "-")}.png`;
+      canvas.toBlob(async blob => {
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], text: caption });
+            return;
+          } catch (e) {
+            if (e && e.name === "AbortError") return; // user closed the share sheet
+          }
+        }
+        // Fallback (desktop): download the image and copy the caption
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        navigator.clipboard && navigator.clipboard.writeText(caption).catch(() => {});
+        alert("Image downloaded and caption copied. Attach it in WhatsApp.");
+      }, "image/png");
     }
 
     // Move the "now" marker along when the clock passes into a new slot

@@ -695,3 +695,7 @@
     .header-controls { flex-shrink: 0; gap: 4px; }
     .date-input { width: 104px; padding: 5px 4px; }
     .shift-btn { padding: 6px 7px; }
+
+    .fold-tools { display: flex; gap: 6px; margin-top: 8px; }
+    .tool-btn { flex: 1; padding: 8px; font-size: 0.76rem; font-weight: 700; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+    .tool-btn.danger { color: #dc2626; border-color: #fca5a5; }
