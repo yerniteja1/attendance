@@ -9,12 +9,28 @@
 </head>
 
 <body>
-  <div class="header">
-    <h2>Manpower</h2>
-    <div class="header-controls">
-      <input type="date" class="date-input" id="shiftDate" />
-      <button class="shift-btn" id="shiftToggle" onclick="toggleDayNight()"></button>
+  <div class="topbar">
+    <div class="header">
+      <h2>Manpower <span class="sync-dot" id="syncDot"></span></h2>
+      <div class="header-controls">
+        <input type="date" class="date-input" id="shiftDate" onchange="changeDate(this.value)" />
+        <button class="shift-btn" id="shiftToggle" onclick="toggleDayNight()"></button>
+      </div>
     </div>
+
+    <div class="meta-bar">
+      <div class="counts" id="counts"></div>
+      <div class="machines-box">
+        <span class="machines-label">Mc:</span>
+        <button class="m-btn" data-m="1" onclick="toggleMachine(1)">1</button>
+        <button class="m-btn" data-m="2" onclick="toggleMachine(2)">2</button>
+        <button class="m-btn" data-m="3" onclick="toggleMachine(3)">3</button>
+        <button class="m-btn" data-m="4" onclick="toggleMachine(4)">4</button>
+        <button class="m-btn" data-m="5" onclick="toggleMachine(5)">5</button>
+      </div>
+    </div>
+
+    <div class="slot-strip" id="slotStrip"></div>
   </div>
 
   <div class="filter-bar">
@@ -23,36 +39,27 @@
     <button class="f-btn" data-f="B" onclick="setFilter('B')">Shift B</button>
   </div>
 
-  <div class="meta-bar">
-    <div class="counts" id="counts"></div>
-    <div class="machines-box">
-      <span class="machines-label">Mc:</span>
-      <button class="m-btn" data-m="1" onclick="toggleMachine(1)">1</button>
-      <button class="m-btn" data-m="2" onclick="toggleMachine(2)">2</button>
-      <button class="m-btn" data-m="3" onclick="toggleMachine(3)">3</button>
-      <button class="m-btn" data-m="4" onclick="toggleMachine(4)">4</button>
-      <button class="m-btn" data-m="5" onclick="toggleMachine(5)">5</button>
-    </div>
-  </div>
-
   <div class="machine-legend">
     <span><i class="legend-dot running"></i>Running</span>
     <span><i class="legend-dot willrun"></i>Will Run</span>
     <span><i class="legend-dot maintenance"></i>Maintenance</span>
-    <span class="legend-hint">Tap Mc to change</span>
-  </div>
-
-  <div class="add-row">
-    <input id="newName" placeholder="Add worker..." onkeydown="if(event.key==='Enter') addWorker()" />
-    <select id="newShift">
-      <option value="A">Shift A</option>
-      <option value="B">Shift B</option>
-    </select>
-    <select id="newRole"></select>
-    <button class="add-btn" onclick="addWorker()">+ Add</button>
+    <span class="legend-hint">Tap work to change · dashed = same as earlier slot</span>
   </div>
 
   <div id="list"></div>
+
+  <details class="fold">
+    <summary>➕ Add worker</summary>
+    <div class="add-row">
+      <input id="newName" placeholder="Name" onkeydown="if(event.key==='Enter') addWorker()" />
+      <select id="newShift">
+        <option value="A">Shift A</option>
+        <option value="B">Shift B</option>
+      </select>
+      <select id="newRole"></select>
+      <button class="add-btn" onclick="addWorker()">+ Add</button>
+    </div>
+  </details>
 
   <div class="actions">
     <button class="wa-btn" onclick="sendWhatsApp()">Send to WhatsApp</button>
@@ -60,6 +67,29 @@
     <button class="reset-btn" onclick="resetToDefault()" title="Reset workers to default">Reset</button>
   </div>
 
+  <div class="picker" id="picker">
+    <div class="picker-backdrop" onclick="closePicker()"></div>
+    <div class="picker-sheet">
+      <div class="picker-head">
+        <div>
+          <div class="picker-title" id="pickerTitle"></div>
+          <div class="picker-slot" id="pickerSlot"></div>
+        </div>
+        <button class="del-btn" onclick="closePicker()" title="Close">×</button>
+      </div>
+      <div class="picker-chips" id="pickerChips"></div>
+      <div class="picker-result">
+        <input id="pickerResult" placeholder="Result (optional, e.g. 18 sheets, 600 kg)"
+          onkeydown="if(event.key==='Enter') savePicker()" />
+        <div class="picker-actions">
+          <button class="reset-btn" onclick="clearPickerSlot()" title="Remove entry for this slot">Clear slot</button>
+          <button class="wa-btn" onclick="savePicker()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
   <script src="app.js" defer></script>
 </body>
 

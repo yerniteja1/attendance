@@ -1,43 +1,25 @@
 [
   [
-    "Chinnilal Mahato",
-    "Operators",
-    "A",
-    "HW"
-  ],
-  [
     "Ranjeeth Yadav",
     "Operators",
     "A",
     "HW"
   ],
   [
-    "Ruglal Hansda",
+    "Mukesh Mohota",
     "Operators",
-    "B",
-    "HW"
-  ],
-  [
-    "Deepak Mahato 2",
-    "M1 Mixing",
     "A",
     "HW"
   ],
   [
-    "Tikchan",
-    "M1 Mixing",
+    "Ruplal Hansda",
+    "Operators",
     "A",
     "HW"
   ],
   [
-    "Sameer",
-    "M1 Cutting",
-    "A",
-    "HW"
-  ],
-  [
-    "Nilkanth",
-    "M4 Mixing",
+    "Damburu Kanjeka",
+    "Mixers",
     "A",
     "HW"
   ],
@@ -48,8 +30,8 @@
     "HW"
   ],
   [
-    "Jagga",
-    "M4 Cutting",
+    "Deepak 2",
+    "M1 Mixing",
     "A",
     "HW"
   ],
@@ -60,19 +42,49 @@
     "HW"
   ],
   [
+    "Jagmohan",
+    "Others",
+    "A",
+    "HW"
+  ],
+  [
+    "Vishal",
+    "Others",
+    "A",
+    "HW"
+  ],
+  [
+    "Sameer",
+    "M1 Cutting",
+    "A",
+    "HW"
+  ],
+  [
+    "Yogendra (Jagga)",
+    "M4 Cutting",
+    "A",
+    "HW"
+  ],
+  [
+    "Hamdar",
+    "Cutting",
+    "A",
+    "HW"
+  ],
+  [
+    "Shashi Pandey",
+    "Grinding",
+    "A",
+    "HW"
+  ],
+  [
     "Anuradha",
     "Floor Cleaning",
     "A",
     "HW"
   ],
   [
-    "Varalaxmi",
-    "Floor Cleaning",
-    "A",
-    "HW"
-  ],
-  [
-    "Shashi Pandey",
+    "Vijayashree",
     "Grinding",
     "A",
     "HW"
@@ -84,14 +96,8 @@
     "HW"
   ],
   [
-    "Vijayashree",
-    "Grinding",
-    "A",
-    "HW"
-  ],
-  [
-    "Akash",
-    "Maintenance Work",
+    "Varalaxmi",
+    "Floor Cleaning",
     "A",
     "HW"
   ],
@@ -102,37 +108,37 @@
     "HW"
   ],
   [
-    "Madhu",
+    "Akash",
+    "Maintenance Work",
+    "A",
+    "HW"
+  ],
+  [
+    "Tikchan",
+    "M1 Mixing",
+    "A",
+    "HW"
+  ],
+  [
+    "Santosh Mahato",
     "Operators",
-    "A",
-    "HT"
+    "B",
+    "HW"
   ],
   [
-    "Gashiram",
-    "Mixers",
-    "A",
-    "HT"
+    "Tuntun Kumar",
+    "Operators",
+    "B",
+    "HW"
   ],
   [
-    "Hamdar",
-    "Cutting",
-    "A",
-    "HT"
-  ],
-  [
-    "Venkat Laxmi",
-    "Others",
-    "A",
-    "HT"
-  ],
-  [
-    "Damburu Kanjeka",
+    "Samanatha Bauri",
     "Mixers",
     "B",
     "HW"
   ],
   [
-    "Laxman Raut",
+    "Laxman Routh",
     "Mixers",
     "B",
     "HW"
@@ -144,7 +150,37 @@
     "HW"
   ],
   [
-    "Guru Raut",
+    "Nilkanth Nayak",
+    "M4 Mixing",
+    "B",
+    "HW"
+  ],
+  [
+    "Avinash",
+    "Others",
+    "B",
+    "HW"
+  ],
+  [
+    "Purna",
+    "Cutting",
+    "B",
+    "HW"
+  ],
+  [
+    "Ajith Mahali",
+    "Others",
+    "B",
+    "HW"
+  ],
+  [
+    "Ajith Kumar",
+    "Others",
+    "B",
+    "HW"
+  ],
+  [
+    "Vikash Kumar",
     "Cutting",
     "B",
     "HW"
@@ -156,31 +192,73 @@
     "HW"
   ],
   [
-    "Vikash Kumar",
-    "Cutting",
+    "Jayadeb Bouri",
+    "Others",
     "B",
     "HW"
   ],
   [
-    "Purna",
-    "Cutting",
-    "B",
-    "HW"
+    "Chinilal Mahato",
+    "Operators",
+    "A",
+    "HT"
   ],
   [
-    "Chandan Mahato",
+    "Madhusudan",
+    "Operators",
+    "A",
+    "HT"
+  ],
+  [
+    "Anil Pradhani",
+    "Mixers",
+    "A",
+    "HT"
+  ],
+  [
+    "Rajaram",
+    "Mixers",
+    "A",
+    "HT"
+  ],
+  [
+    "Sudeep",
+    "Others",
+    "A",
+    "HT"
+  ],
+  [
+    "Venkat Laxmi",
+    "Others",
+    "A",
+    "HT"
+  ],
+  [
+    "Prakash Munda",
     "Operators",
     "B",
     "HT"
   ],
   [
-    "Mukesh Mahato",
+    "Chandan Mohota",
     "Operators",
     "B",
     "HT"
   ],
   [
-    "Dineshchandra Majhi",
+    "Rajesh Mahali",
+    "Mixers",
+    "B",
+    "HT"
+  ],
+  [
+    "Kailash",
+    "Mixers",
+    "B",
+    "HT"
+  ],
+  [
+    "Dineshwar Majhi",
     "Others",
     "B",
     "HT"
@@ -190,35 +268,5 @@
     "Others",
     "B",
     "HT"
-  ],
-  [
-    "Kailash Bhoi",
-    "Others",
-    "B",
-    "HT"
-  ],
-  [
-    "Ajitha",
-    "Others",
-    "A",
-    "A"
-  ],
-  [
-    "Bina",
-    "Others",
-    "A",
-    "A"
-  ],
-  [
-    "Prakash Munda",
-    "Others",
-    "A",
-    "A"
-  ],
-  [
-    "Anil Pradhani",
-    "Others",
-    "A",
-    "A"
   ]
 ]
