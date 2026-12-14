@@ -690,3 +690,8 @@
 
     .header h2 { white-space: nowrap; }
     .picker-sheet { scroll-padding-bottom: 140px; }
+
+    .header h2 { font-size: 0.95rem; min-width: 0; }
+    .header-controls { flex-shrink: 0; gap: 4px; }
+    .date-input { width: 104px; padding: 5px 4px; }
+    .shift-btn { padding: 6px 7px; }

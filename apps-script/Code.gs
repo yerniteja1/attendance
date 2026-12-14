@@ -43,7 +43,9 @@ function doPost(e) {
     if (row) {
       // Keep the newest version if two phones save around the same time
       const existing = JSON.parse(sh.getRange(row, 2).getValue() || '{}');
-      if ((existing.updatedAt || 0) > (data.updatedAt || 0)) {
+      // (a stored time in the future, e.g. from a phone with a wrong clock, never blocks saves)
+      const existingAt = existing.updatedAt || 0;
+      if (existingAt <= Date.now() + 5 * 60000 && existingAt > (data.updatedAt || 0)) {
         return json_({ ok: true, kept: 'newer' });
       }
       sh.getRange(row, 2, 1, 2).setValues([[JSON.stringify(data), new Date()]]);
@@ -104,7 +106,7 @@ function writeGrid_(data) {
   (data.roster || []).forEach(w => {
     const row = [w[0], w[2], statusText[w[3]] || w[3]];
     slots.forEach((_, i) => {
-      if (w[3] !== 'HW') { row.push(''); return; }
+      if (w[3] === 'A') { row.push(''); return; }
       const at = workAt_(data, w[0], i, w[1]);
       row.push(at.work + (at.result ? ' · ' + at.result : ''));
     });

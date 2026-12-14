@@ -43,7 +43,8 @@ function renderLive() {
   upd.classList.toggle("stale", Date.now() - liveData.updatedAt > 2.5 * 3.6e6);
 
   const roster = (liveData.roster || []).map(w => ({ name: w[0], role: w[1], ab: w[2], status: w[3] }));
-  const present = roster.filter(w => w.status === "HW");
+  const present = roster.filter(w => w.status === "HW" || w.status === "HT");
+  const htTag = w => (w.status === "HT" ? ` <span class="ht-tag">HT</span>` : "");
 
   // Machines
   const machines = liveData.machines || {};
@@ -61,14 +62,13 @@ function renderLive() {
     return `<div class="now-group">
       <div class="now-role">${escapeHtml(roleLabel(role))} (${items.length})</div>
       <div class="now-names">${items.map(w =>
-        `${escapeHtml(w.name)}${w.now.result ? ` <b>${escapeHtml(w.now.result)}</b>` : ""}`).join(", ")}</div>
+        `${escapeHtml(w.name)}${htTag(w)}${w.now.result ? ` <b>${escapeHtml(w.now.result)}</b>` : ""}`).join(", ")}</div>
     </div>`;
   }).join("");
 
-  const ht = roster.filter(w => w.status === "HT");
+  const hwCount = present.filter(w => w.status === "HW").length;
   const ab = roster.filter(w => w.status === "A");
   const otherHtml = [
-    ht.length ? `<div class="other-line">🏭 <b>HiTech (${ht.length}):</b> ${ht.map(w => escapeHtml(w.name)).join(", ")}</div>` : "",
     ab.length ? `<div class="other-line">❌ <b>Absent (${ab.length}):</b> ${ab.map(w => escapeHtml(w.name)).join(", ")}</div>` : ""
   ].join("");
 
@@ -85,14 +85,14 @@ function renderLive() {
       const cls = changed ? "change" : (at.explicit || i === 0 ? "" : "carry");
       return `<td class="${cls}">${escapeHtml(shortLabel(at.work))}${at.result ? ` <b>${escapeHtml(at.result)}</b>` : ""}</td>`;
     }).join("");
-    return `<tr><td class="name">${escapeHtml(w.name)}</td>${cells}</tr>`;
+    return `<tr><td class="name">${escapeHtml(w.name)}${htTag(w)}</td>${cells}</tr>`;
   }).join("");
 
   body.innerHTML = `
     <div class="live-machines">${machineHtml}</div>
-    <div class="section-title">👷 Now doing — Hiwood (${present.length})</div>
+    <div class="section-title">👷 Now doing (${present.length}) <span style="font-weight:500;color:#64748b">· Hiwood ${hwCount} · HiTech ${present.length - hwCount}</span></div>
     ${nowHtml || `<div class="empty">Nobody marked present.</div>`}
-    ${otherHtml ? `<div class="section-title">Others</div>${otherHtml}` : ""}
+    ${otherHtml}
     <div class="section-title">🕑 2-hour timeline <span style="font-weight:500;color:#94a3b8">(blue = changed)</span></div>
     <div class="tl-wrap"><table class="tl">${head}${rows}</table></div>
   `;

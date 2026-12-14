@@ -40,7 +40,7 @@ const ROLES = ROLE_GROUPS.flatMap(group => group.roles);
 
 // Display labels (data values stay unchanged so existing workers keep working)
 const ROLE_LABELS = {
-  Mixers: "Mixing (Unassigned)"
+  Mixers: "Mixer"
 };
 
 // Group order for a set of works in use: known roles in priority order,

@@ -304,7 +304,7 @@
     }
 
     function workPillHtml(w) {
-      if (w.status !== "HW") return "";
+      if (w.status === "A") return "";
       const label = w.work ? shortLabel(w.work) : "+ Assign";
       const result = w.result ? ` · <b>${escapeHtml(w.result)}</b>` : "";
       return `<button class="work-pill ${w.explicit ? "" : "inherited"}" onclick="openPicker(${w.idx})">${escapeHtml(label)}${result}</button>`;
@@ -331,10 +331,10 @@
       document.getElementById("counts").textContent = summary;
 
       const visible = getVisibleWorkers();
-      const working = visible.filter(w => w.status === "HW");
+      const working = visible.filter(w => w.status !== "A");
       const order = workOrder(working.map(w => w.work));
 
-      // Slot list: only Hiwood workers present today
+      // Slot list: everyone present (Hiwood + HiTech mixed), grouped by work
       const workHtml = order.map(role => {
         const items = working.filter(w => w.work === role);
         if (!items.length) return "";
@@ -344,8 +344,8 @@
         `;
       }).join("");
 
-      // HiTech / Absent: folded away at the bottom, only to change attendance
-      const folded = [["HT", "🏭 HiTech"], ["A", "❌ Absent"]].map(([st, title]) => {
+      // Absent: folded away at the bottom, only to change attendance
+      const folded = [["A", "❌ Absent"]].map(([st, title]) => {
         const items = visible.filter(w => w.status === st);
         if (!items.length) return "";
         return `
